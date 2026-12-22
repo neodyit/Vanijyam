@@ -137,13 +137,6 @@
                     <label for="co_gstin">GSTIN</label>
                     <input id="co_gstin" name="gstin" type="text" value="{{ old('gstin') }}">
                 </div>
-                <div class="field">
-                    <label for="import_coa">Import Heads from Attached Chart of Accounts?</label>
-                    <select id="import_coa" name="import_coa">
-                        <option value="yes">Yes - Import all 116 standard accounts</option>
-                        <option value="no">No - Start empty</option>
-                    </select>
-                </div>
                 <button type="submit" class="btn-primary">+ Create Company</button>
             </form>
         </div>
