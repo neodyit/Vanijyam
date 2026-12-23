@@ -51,9 +51,16 @@
         @include('partials.topbar')
 
         <div class="wrap">
-            <div class="page-head">
-                <h1>Login Attempts Log</h1>
-                <p>Audit trail of successful, failed, and blocked login attempts with IP and device fingerprint.</p>
+            <div class="page-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div>
+                    <h1>Login Attempts Log</h1>
+                    <p>Audit trail of successful, failed, and blocked login attempts with IP and device fingerprint.</p>
+                </div>
+                <form method="POST" action="{{ route('login-attempts.clear') }}" onsubmit="return confirm('Clear all login attempts?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" style="background:#fee2e2;border:1px solid #fecaca;color:#b91c1c;padding:7px 14px;border-radius:7px;font-size:.8rem;font-weight:700;cursor:pointer;">Clear All</button>
+                </form>
             </div>
 
             <div class="card">
@@ -67,6 +74,7 @@
                                 <th>Device Fingerprint</th>
                                 <th>Status</th>
                                 <th>Reason</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -86,9 +94,16 @@
                                         @endif
                                     </td>
                                     <td>{{ $a->failure_reason ?? '-' }}</td>
+                                    <td>
+                                        <form method="POST" action="{{ route('login-attempts.destroy', $a->id) }}" onsubmit="return confirm('Delete this login attempt?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" style="background:#fee2e2;border:1px solid #fecaca;color:#b91c1c;padding:4px 10px;border-radius:6px;font-size:.75rem;font-weight:600;cursor:pointer;">Delete</button>
+                                        </form>
+                                    </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">No login attempts recorded.</td></tr>
+                                <tr><td colspan="7" style="text-align:center;color:#64748b;padding:18px;">No login attempts recorded.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

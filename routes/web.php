@@ -94,5 +94,9 @@ Route::middleware('jwt.auth')->group(function () {
     Route::post('/stock-transfer', [StockController::class, 'storeTransfer'])->name('stock.transfer.store');
 
     Route::get('/sessions', [AuthController::class, 'sessions'])->name('sessions');
+    Route::delete('/sessions-clear', [AuthController::class, 'clearSessions'])->name('sessions.clear');
+    Route::delete('/sessions/{userSession}', [AuthController::class, 'destroySession'])->name('sessions.destroy');
     Route::get('/login-attempts', [AuthController::class, 'loginAttempts'])->name('login-attempts');
+    Route::delete('/login-attempts-clear', [AuthController::class, 'clearLoginAttempts'])->name('login-attempts.clear');
+    Route::delete('/login-attempts/{loginAttempt}', [AuthController::class, 'destroyLoginAttempt'])->name('login-attempts.destroy');
 });

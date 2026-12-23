@@ -154,27 +154,23 @@
 
                     <div class="totals-bar">
                         <span>Subtotal: <strong id="lblSub">0.00</strong></span>
-                        <span>GST: <strong id="lblGst">0.00</strong></span>
+                        <span>CGST: <strong id="lblCgst">0.00</strong></span>
+                        <span>SGST: <strong id="lblSgst">0.00</strong></span>
+                        <span>IGST: <strong id="lblIgst">0.00</strong></span>
                         <span>Grand Total: <b id="lblGrand">0.00</b></span>
                     </div>
 
                     <div class="pay-box">
-                        <div style="font-size:.82rem;font-weight:700;margin-bottom:8px;">Split Payment</div>
-                        <div class="form-grid" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:0;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+                            <span style="font-size:.82rem;font-weight:700;">Split Payment</span>
+                            <button type="button" onclick="addBankRow()" class="btn-outline">+ Add Bank / Cheque</button>
+                        </div>
+                        <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px;">
                             <div class="field"><label>Cash</label><input id="pay_cash" name="pay_cash" type="number" step="0.01" min="0" value="0"></div>
-                            <div class="field">
-                                <label>Bank</label>
-                                <select id="pay_bank_id" name="bank_head_id">
-                                    <option value="">-- Select Bank --</option>
-                                    @foreach ($banks as $bk)
-                                        <option value="{{ $bk->id }}">{{ $bk->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="field"><label>Bank Amount</label><input id="pay_bank" name="pay_bank" type="number" step="0.01" min="0" value="0"></div>
                             <div class="field"><label>Credit (Receivable)</label><input id="pay_credit" name="pay_credit" type="number" step="0.01" min="0" value="0"></div>
                             <div class="field"><label>Cash Discount</label><input id="pay_discount" name="pay_discount" type="number" step="0.01" min="0" value="0"></div>
                         </div>
+                        <div id="bankRows" style="display:grid;gap:8px;"></div>
                     </div>
 
                     <button type="submit" class="btn-primary">Save Sales Bill</button>
@@ -241,6 +237,8 @@
                 <div class="field"><label>Mobile / WhatsApp No</label><input name="mobile" type="text" placeholder="10-digit number"></div>
                 <div class="field"><label>GSTIN</label><input name="gstin" type="text"></div>
                 <div class="field"><label>Pincode</label><input name="pincode" type="text"></div>
+                <div class="field"><label>Max Credit Limit (Blank = Unlimited)</label><input name="credit_limit" type="number" step="0.01" min="0" placeholder="Unlimited"></div>
+                <div class="field"><label>Credit Days (Blank = Unlimited)</label><input name="credit_days" type="number" min="0" placeholder="Unlimited"></div>
                 <div class="field" style="grid-column:1/-1;"><label>Address</label><input name="address" type="text"></div>
             </div>
             <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
@@ -271,6 +269,7 @@ function selectCustomer(id) {
     document.getElementById('sal_cust').value = c.name;
     document.getElementById('sal_gstin').value = c.gstin || '';
     document.getElementById('custAcList').style.display = 'none';
+    calcSaleTotals();
 }
 document.addEventListener('click', (e) => {
     if (!e.target.closest('#sal_cust') && !e.target.closest('#custAcList')) {
@@ -308,6 +307,28 @@ async function submitQuickCust(e, form) {
     form.reset();
     closeQuickCust();
 }
+let bankIdx = 0;
+function addBankRow() {
+    const wrap = document.getElementById('bankRows');
+    const row = document.createElement('div');
+    row.style.cssText = 'display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr auto;gap:8px;align-items:end;background:#fff;padding:8px;border:1px solid #cbd5e1;border-radius:7px;';
+    row.innerHTML = `
+        <div class="field"><label>Bank</label><select name="bank_splits[${bankIdx}][bank_head_id]"><option value="">-- Select Bank --</option>@foreach ($banks as $bk)<option value="{{ $bk->id }}">{{ $bk->name }}</option>@endforeach</select></div>
+        <div class="field"><label>Mode</label><select name="bank_splits[${bankIdx}][mode]" onchange="toggleChequeFields(this)"><option value="UPI / NEFT">UPI / NEFT</option><option value="Cheque">Cheque</option></select></div>
+        <div class="field chq-field" style="display:none;"><label>Cheque No</label><input name="bank_splits[${bankIdx}][cheque_no]" type="text" placeholder="Cheque No"></div>
+        <div class="field chq-field" style="display:none;"><label>Cheque Date</label><input name="bank_splits[${bankIdx}][cheque_date]" type="date"></div>
+        <div class="field"><label>Amount</label><input name="bank_splits[${bankIdx}][amount]" type="number" step="0.01" min="0" value="0"></div>
+        <button type="button" onclick="this.parentElement.remove()" style="background:#fee2e2;color:#b91c1c;border:0;padding:7px 10px;border-radius:6px;cursor:pointer;font-size:.76rem;font-weight:600;">Remove</button>
+    `;
+    wrap.appendChild(row);
+    bankIdx++;
+}
+function toggleChequeFields(sel) {
+    const isChq = sel.value === 'Cheque';
+    sel.closest('div[style*="grid-template-columns"]').querySelectorAll('.chq-field').forEach(el => {
+        el.style.display = isChq ? 'block' : 'none';
+    });
+}
 let saleIdx = 1;
 function fillProductRow(sel) {
     const opt = sel.options[sel.selectedIndex];
@@ -320,6 +341,7 @@ function fillProductRow(sel) {
     }
     calcSaleTotals();
 }
+const COMPANY_GSTIN = @json($companyGstin ?? '');
 function calcSaleTotals() {
     let sub = 0, gst = 0;
     document.querySelectorAll('#saleRows tr').forEach(tr => {
@@ -332,9 +354,18 @@ function calcSaleTotals() {
         sub += base;
         gst += gAmt;
     });
+    const coState = COMPANY_GSTIN.length >= 2 ? COMPANY_GSTIN.slice(0, 2).toUpperCase() : '';
+    const custGstin = document.getElementById('sal_gstin').value || '';
+    const custState = custGstin.length >= 2 ? custGstin.slice(0, 2).toUpperCase() : '';
+    const isInter = coState !== '' && custState !== '' && coState !== custState;
+    const igst = isInter ? gst : 0;
+    const cgst = isInter ? 0 : gst / 2;
+    const sgst = isInter ? 0 : gst - cgst;
     const grand = sub + gst;
     document.getElementById('lblSub').textContent = sub.toFixed(2);
-    document.getElementById('lblGst').textContent = gst.toFixed(2);
+    document.getElementById('lblCgst').textContent = cgst.toFixed(2);
+    document.getElementById('lblSgst').textContent = sgst.toFixed(2);
+    document.getElementById('lblIgst').textContent = igst.toFixed(2);
     document.getElementById('lblGrand').textContent = grand.toFixed(2);
     document.getElementById('pay_cash').value = grand.toFixed(2);
 }

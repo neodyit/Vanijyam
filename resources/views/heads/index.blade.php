@@ -117,6 +117,14 @@
                                 <option value="Cr">Cr</option>
                             </select>
                         </div>
+                        <div class="field">
+                            <label for="hd_climit">Max Credit Limit (Blank = Unlimited)</label>
+                            <input id="hd_climit" name="credit_limit" type="number" step="0.01" min="0" placeholder="Unlimited">
+                        </div>
+                        <div class="field">
+                            <label for="hd_cdays">Credit Days (Blank = Unlimited)</label>
+                            <input id="hd_cdays" name="credit_days" type="number" min="0" placeholder="Unlimited">
+                        </div>
                     </div>
                     <div style="margin-top:12px;">
                         <button type="submit" class="btn-primary">+ Create Party / Head</button>
@@ -155,6 +163,7 @@
                                 <th>Mobile</th>
                                 <th>GSTIN</th>
                                 <th class="num">Opening Bal</th>
+                                <th>Credit Limit / Days</th>
                                 <th>Status</th>
                                 <th>Actions</th>
                             </tr>
@@ -168,11 +177,15 @@
                                     <td>{{ $h->mobile ?? '-' }}</td>
                                     <td>{{ $h->gstin ?? '-' }}</td>
                                     <td class="num">{{ number_format((float)$h->opening_balance, 2) }} {{ $h->opening_type }}</td>
+                                    <td>
+                                        {{ $h->credit_limit !== null ? number_format((float)$h->credit_limit, 2) : 'Unlimited' }}
+                                        / {{ $h->credit_days !== null ? $h->credit_days . 'd' : 'Unlimited' }}
+                                    </td>
                                     <td>{{ $h->status }}</td>
                                     <td>
                                         <div style="display:flex;gap:6px;align-items:center;">
                                             <button type="button"
-                                                onclick="openEditHead({{ $h->id }}, @js($h->name), @js($h->group), @js($h->mobile ?? ''), @js($h->gstin ?? ''), @js($h->address ?? ''), @js($h->pincode ?? ''), {{ (float)$h->opening_balance }}, @js($h->opening_type), @js($h->status))"
+                                                onclick="openEditHead({{ $h->id }}, @js($h->name), @js($h->group), @js($h->mobile ?? ''), @js($h->gstin ?? ''), @js($h->address ?? ''), @js($h->pincode ?? ''), {{ (float)$h->opening_balance }}, @js($h->opening_type), @js($h->credit_limit ?? ''), @js($h->credit_days ?? ''), @js($h->status))"
                                                 style="background:#fff;border:1px solid #cbd5e1;color:#0f172a;padding:4px 10px;border-radius:6px;font-size:.76rem;font-weight:600;cursor:pointer;">Edit</button>
                                             <form method="POST" action="{{ route('heads.destroy', $h->id) }}" onsubmit="return confirm('Delete this account head?');">
                                                 @csrf
@@ -221,6 +234,8 @@
                     <label>Dr / Cr</label>
                     <select id="eh_type" name="opening_type"><option value="Dr">Dr</option><option value="Cr">Cr</option></select>
                 </div>
+                <div class="field"><label>Max Credit Limit (Blank = Unlimited)</label><input id="eh_climit" name="credit_limit" type="number" step="0.01" min="0" placeholder="Unlimited"></div>
+                <div class="field"><label>Credit Days (Blank = Unlimited)</label><input id="eh_cdays" name="credit_days" type="number" min="0" placeholder="Unlimited"></div>
                 <div class="field">
                     <label>Status *</label>
                     <select id="eh_status" name="status" required><option value="Active">Active</option><option value="Closed">Closed</option></select>
@@ -235,7 +250,7 @@
 </div>
 
 <script>
-function openEditHead(id, name, group, mobile, gstin, addr, pin, open, type, status) {
+function openEditHead(id, name, group, mobile, gstin, addr, pin, open, type, climit, cdays, status) {
     document.getElementById('editHeadForm').action = '/api/heads/' + id;
     document.getElementById('eh_name').value = name;
     document.getElementById('eh_group').value = group;
@@ -245,6 +260,8 @@ function openEditHead(id, name, group, mobile, gstin, addr, pin, open, type, sta
     document.getElementById('eh_pin').value = pin;
     document.getElementById('eh_open').value = open;
     document.getElementById('eh_type').value = type;
+    document.getElementById('eh_climit').value = climit;
+    document.getElementById('eh_cdays').value = cdays;
     document.getElementById('eh_status').value = status;
     document.getElementById('editHeadModal').style.display = 'flex';
     document.body.style.overflow = 'hidden';

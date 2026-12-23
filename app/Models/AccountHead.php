@@ -15,13 +15,16 @@ class AccountHead extends Model
 
     protected $fillable = [
         'company_id', 'code', 'name', 'group', 'mobile', 'gstin',
-        'address', 'pincode', 'opening_balance', 'opening_type', 'status',
+        'address', 'pincode', 'opening_balance', 'opening_type',
+        'credit_limit', 'credit_days', 'status',
     ];
 
     protected function casts(): array
     {
         return [
             'opening_balance' => 'decimal:2',
+            'credit_limit' => 'decimal:2',
+            'credit_days' => 'integer',
         ];
     }
 

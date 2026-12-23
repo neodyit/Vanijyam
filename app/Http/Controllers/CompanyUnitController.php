@@ -212,8 +212,12 @@ class CompanyUnitController extends Controller
         }
 
         $activeFy = FinancialYear::where('is_active', true)->first() ?? FinancialYear::orderByDesc('start_date')->first();
+        $banks = \App\Models\AccountHead::where('company_id', $activeCo->id)
+            ->where('group', 'Bank')
+            ->latest()
+            ->get();
 
-        return view('settings.sales-bill', compact('activeCo', 'activeFy'));
+        return view('settings.sales-bill', compact('activeCo', 'activeFy', 'banks'));
     }
 
     public function updateBillSettings(Request $request)

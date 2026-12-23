@@ -196,4 +196,43 @@ class AuthController extends Controller
 
         return view('security.login-attempts', compact('attempts'));
     }
+
+    public function destroySession(\App\Models\UserSession $userSession)
+    {
+        if ($userSession->user_id !== Auth::id()) {
+            abort(403);
+        }
+        $userSession->delete();
+
+        return redirect()->route('sessions')->with('success', 'Session deleted.');
+    }
+
+    public function destroyLoginAttempt(LoginAttempt $loginAttempt)
+    {
+        if ($loginAttempt->user_id !== Auth::id()) {
+            abort(403);
+        }
+        $loginAttempt->delete();
+
+        return redirect()->route('login-attempts')->with('success', 'Login attempt deleted.');
+    }
+
+    public function clearSessions(Request $request)
+    {
+        $currentJti = $request->attributes->get('jwt_session')?->jti;
+        $query = Auth::user()->sessions();
+        if ($currentJti) {
+            $query->where('jti', '!=', $currentJti);
+        }
+        $query->delete();
+
+        return redirect()->route('sessions')->with('success', 'Other sessions cleared.');
+    }
+
+    public function clearLoginAttempts()
+    {
+        LoginAttempt::where('user_id', Auth::id())->delete();
+
+        return redirect()->route('login-attempts')->with('success', 'All login attempts cleared.');
+    }
 }

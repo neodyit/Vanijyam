@@ -52,6 +52,8 @@ class AccountHeadController extends Controller
             'pincode' => ['nullable', 'string', 'max:15'],
             'opening_balance' => ['nullable', 'numeric', 'min:0'],
             'opening_type' => ['nullable', 'in:Dr,Cr'],
+            'credit_limit' => ['nullable', 'numeric', 'min:0'],
+            'credit_days' => ['nullable', 'integer', 'min:0'],
         ]);
 
         $nextNum = AccountHead::count() + 1;
@@ -81,6 +83,8 @@ class AccountHeadController extends Controller
             'pincode' => ['nullable', 'string', 'max:15'],
             'opening_balance' => ['nullable', 'numeric', 'min:0'],
             'opening_type' => ['nullable', 'in:Dr,Cr'],
+            'credit_limit' => ['nullable', 'numeric', 'min:0'],
+            'credit_days' => ['nullable', 'integer', 'min:0'],
             'status' => ['required', 'in:Active,Closed'],
         ]);
 

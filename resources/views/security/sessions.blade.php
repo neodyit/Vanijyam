@@ -51,9 +51,16 @@
         @include('partials.topbar')
 
         <div class="wrap">
-            <div class="page-head">
-                <h1>Active JWT Sessions</h1>
-                <p>All issued JWT sessions, device fingerprints, and expiration timestamps for your account.</p>
+            <div class="page-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div>
+                    <h1>Active JWT Sessions</h1>
+                    <p>All issued JWT sessions, device fingerprints, and expiration timestamps for your account.</p>
+                </div>
+                <form method="POST" action="{{ route('sessions.clear') }}" onsubmit="return confirm('Clear all other sessions?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" style="background:#fee2e2;border:1px solid #fecaca;color:#b91c1c;padding:7px 14px;border-radius:7px;font-size:.8rem;font-weight:700;cursor:pointer;">Clear All Others</button>
+                </form>
             </div>
 
             <div class="card">
@@ -66,6 +73,7 @@
                                 <th>Last Used</th>
                                 <th>Expires At</th>
                                 <th>Status</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -84,9 +92,16 @@
                                             <span class="badge badge-green">Active</span>
                                         @endif
                                     </td>
+                                    <td>
+                                        <form method="POST" action="{{ route('sessions.destroy', $s->id) }}" onsubmit="return confirm('Delete this session?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" style="background:#fee2e2;border:1px solid #fecaca;color:#b91c1c;padding:4px 10px;border-radius:6px;font-size:.75rem;font-weight:600;cursor:pointer;">Delete</button>
+                                        </form>
+                                    </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="5" style="text-align:center;color:#64748b;padding:18px;">No sessions found.</td></tr>
+                                <tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">No sessions found.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
