@@ -10,6 +10,7 @@ use App\Http\Controllers\RawMaterialController;
 use App\Http\Controllers\ReturnController;
 use App\Http\Controllers\SalesBillController;
 use App\Http\Controllers\StockController;
+use App\Http\Controllers\VoucherController;
 use App\Http\Controllers\WebAuthnController;
 use App\Models\Company;
 use Illuminate\Support\Facades\Route;
@@ -88,6 +89,13 @@ Route::middleware('jwt.auth')->group(function () {
     Route::get('/returns', [ReturnController::class, 'index'])->name('returns.index');
     Route::post('/returns', [ReturnController::class, 'store'])->name('returns.store');
     Route::delete('/returns/{returnEntry}', [ReturnController::class, 'destroy'])->name('returns.destroy');
+
+    Route::get('/vouchers', [VoucherController::class, 'index'])->name('vouchers.index');
+    Route::post('/vouchers', [VoucherController::class, 'store'])->name('vouchers.store');
+    Route::delete('/vouchers/{voucher}', [VoucherController::class, 'destroy'])->name('vouchers.destroy');
+
+    Route::get('/brs', [VoucherController::class, 'brs'])->name('brs.index');
+    Route::post('/brs/{voucher}/reconcile', [VoucherController::class, 'reconcile'])->name('brs.reconcile');
 
     Route::get('/stock-checker', [StockController::class, 'checker'])->name('stock.checker');
     Route::get('/stock-transfer', [StockController::class, 'transfers'])->name('stock.transfer');

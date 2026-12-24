@@ -123,7 +123,7 @@ function toggleFullscreen() {
 function toggleProfileMenu() {
     const m = document.getElementById('profileMenu');
     m.style.display = m.style.display === 'block' ? 'none' : 'block';
-}
+}66
 function b64uToBuf(b64u) {
     const pad = '='.repeat((4 - b64u.length % 4) % 4);
     const bin = atob((b64u + pad).replace(/-/g, '+').replace(/_/g, '/'));

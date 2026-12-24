@@ -45,8 +45,8 @@
                     <a href="{{ route('sales.index') }}" class="mega-card"><strong>Sales Bill Entry</strong><small>Invoices, GST &amp; split payments</small></a>
                     <a href="{{ route('purchases.index') }}" class="mega-card"><strong>Purchase Bill Entry</strong><small>Supplier bills &amp; stock inward</small></a>
                     <a href="{{ route('returns.index') }}" class="mega-card"><strong>Sale &amp; Purchase Return</strong><small>Credit/Debit notes &amp; reversals</small></a>
-                    <a href="#" class="mega-card"><strong>Vouchers</strong><small>Journal, Contra, Receipt &amp; Payment</small></a>
-                    <a href="#" class="mega-card"><strong>Bank Reconciliation</strong><small>Match bank statements &amp; BRS</small></a>
+                    <a href="{{ route('vouchers.index') }}" class="mega-card"><strong>Vouchers</strong><small>Journal, Contra, Receipt &amp; Payment</small></a>
+                    <a href="{{ route('brs.index') }}" class="mega-card"><strong>Bank Reconciliation</strong><small>Match bank statements &amp; BRS</small></a>
                     <a href="#" class="mega-card"><strong>Financial Reports</strong><small>Trial Balance, P&amp;L, Balance Sheet</small></a>
                 </div>
             </div>

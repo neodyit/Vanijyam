@@ -10,6 +10,7 @@ use App\Http\Controllers\RawMaterialController;
 use App\Http\Controllers\ReturnController;
 use App\Http\Controllers\SalesBillController;
 use App\Http\Controllers\StockController;
+use App\Http\Controllers\VoucherController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -60,6 +61,10 @@ Route::middleware('api.session')->group(function () {
     Route::get('/returns', [ReturnController::class, 'index']);
     Route::post('/returns', [ReturnController::class, 'store']);
     Route::delete('/returns/{returnEntry}', [ReturnController::class, 'destroy']);
+
+    Route::get('/vouchers', [VoucherController::class, 'index']);
+    Route::post('/vouchers', [VoucherController::class, 'store']);
+    Route::delete('/vouchers/{voucher}', [VoucherController::class, 'destroy']);
 
     Route::get('/stock-checker', [StockController::class, 'checker']);
     Route::get('/stock-transfer', [StockController::class, 'transfers']);
