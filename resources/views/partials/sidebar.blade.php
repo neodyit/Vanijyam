@@ -148,7 +148,7 @@
         background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 12px;
         padding: 16px; box-shadow: 0 20px 45px rgba(15,23,42,.22); z-index: 60;
     }
-    .mega-item:hover .mega-panel, .mega-item:focus-within .mega-panel { display: block; }
+    .mega-item:hover .mega-panel { display: block; }
     .mega-title { font-size: .88rem; font-weight: 800; color: #0f5132; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #e2e8f0; }
     .mega-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .mega-card {
@@ -201,6 +201,10 @@ function filterSidebarMenu(q) {
 document.querySelectorAll('.mega-item').forEach(item => {
     item.addEventListener('mouseenter', () => {
         if (window.innerWidth <= 1024) return;
+        document.querySelectorAll('.mega-panel').forEach(p => { p.style.display = 'none'; });
+        if (document.activeElement && document.activeElement.classList.contains('mega-trigger')) {
+            document.activeElement.blur();
+        }
         const panel = item.querySelector('.mega-panel');
         if (!panel) return;
         panel.style.display = 'block';
@@ -211,7 +215,7 @@ document.querySelectorAll('.mega-item').forEach(item => {
     item.addEventListener('mouseleave', () => {
         if (window.innerWidth <= 1024) return;
         const panel = item.querySelector('.mega-panel');
-        if (panel) panel.style.display = '';
+        if (panel) panel.style.display = 'none';
     });
 });
 function toggleSidebar(force) {
